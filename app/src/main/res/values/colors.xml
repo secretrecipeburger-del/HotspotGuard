@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_screen">#F4F6FA</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_card_elevated">#F0F4F9</color>
+    <color name="bg_nav">#FFFFFF</color>
+    <color name="divider">#E2E8F0</color>
+
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_tertiary">#64748B</color>
+
+    <color name="accent">#0F766E</color>
+    <color name="accent_soft">#CCFBF1</color>
+    <color name="accent_text">#0F766E</color>
+
+    <color name="hero_start">#0F766E</color>
+    <color name="hero_end">#115E59</color>
+    <color name="hero_off_start">#334155</color>
+    <color name="hero_off_end">#1E293B</color>
+
+    <color name="danger">#DC2626</color>
+    <color name="danger_soft">#FEE2E2</color>
+
+    <color name="warning">#B45309</color>
+    <color name="warning_soft">#FEF3C7</color>
+
+    <color name="success">#15803D</color>
+    <color name="success_soft">#DCFCE7</color>
+
+    <color name="info">#1D4ED8</color>
+    <color name="info_soft">#DBEAFE</color>
+
+    <color name="ripple">#1A0F766E</color>
+    <color name="chip_bg">#E8EEF5</color>
+    <color name="white">#FFFFFF</color>
+</resources>
