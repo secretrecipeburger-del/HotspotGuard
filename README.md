@@ -1,6 +1,10 @@
 # HotspotGuard
 
-An ultra-lightweight, offline-first Android app (**zero external dependencies**, zero ads, zero trackers) to inspect Wi-Fi devices connected to your mobile hotspot and block unwanted clients.
+An ultra-lightweight, offline-first Android app (**~79 KB**, zero external dependencies, zero ads, zero trackers) to inspect Wi-Fi devices connected to your mobile hotspot and block unwanted clients.
+
+## Download APK
+
+- **[Download HotspotGuard-v1.0.0.apk (Direct Link)](https://github.com/secretrecipeburger-del/HotspotGuard/raw/refs/heads/main/releases/HotspotGuard-v1.0.0.apk)** (~79 KB, Android 7.0+ / API 24–35)
 
 ## Features
 
