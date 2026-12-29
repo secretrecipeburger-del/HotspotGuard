@@ -245,28 +245,29 @@
                         <Button
                             android:id="@+id/btn_hotspot_settings"
                             android:layout_width="0dp"
-                            android:layout_height="40dp"
+                            android:layout_height="42dp"
                             android:layout_weight="1"
                             android:text="Hotspot Settings"
                             android:textAllCaps="false"
                             android:textSize="13sp"
+                            android:textStyle="bold"
                             android:textColor="@color/white"
-                            android:background="@drawable/bg_btn_primary"
-                            android:backgroundTint="#33FFFFFF"
+                            android:background="@drawable/bg_btn_glass"
+                            android:stateListAnimator="@null"
                             android:layout_marginEnd="8dp" />
 
                         <Button
                             android:id="@+id/btn_scan_now"
                             android:layout_width="0dp"
-                            android:layout_height="40dp"
+                            android:layout_height="42dp"
                             android:layout_weight="1"
                             android:text="Scan Now"
                             android:textAllCaps="false"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             android:textColor="#0F172A"
-                            android:background="@drawable/bg_btn_primary"
-                            android:backgroundTint="@color/white" />
+                            android:background="@drawable/bg_btn_white"
+                            android:stateListAnimator="@null" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -585,19 +586,38 @@
                         android:layout_marginTop="6dp"
                         android:lineSpacingExtra="2dp" />
 
-                    <Button
-                        android:id="@+id/btn_test_root"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="Test Root Access"
-                        android:textAllCaps="false"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/accent_text"
-                        android:background="@drawable/bg_btn_secondary"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp"
-                        android:layout_marginTop="10dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="10dp">
+
+                        <Button
+                            android:id="@+id/btn_test_root"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:text="Test Root Access"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/accent_text"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:stateListAnimator="@null"
+                            android:layout_marginEnd="8dp" />
+
+                        <Button
+                            android:id="@+id/btn_diagnostics"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:text="Network Info"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            android:textColor="@color/text_secondary"
+                            android:background="@drawable/bg_btn_secondary"
+                            android:stateListAnimator="@null" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Monitoring & Alerts Card -->
@@ -819,7 +839,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="HotspotGuard v1.0.0 • Ultra-light offline utility • Zero ads, zero trackers"
+                    android:text="HotspotGuard v1.1.0 • Ultra-light offline utility • Zero ads, zero trackers"
                     android:textSize="11sp"
                     android:textColor="@color/text_tertiary"
                     android:gravity="center"

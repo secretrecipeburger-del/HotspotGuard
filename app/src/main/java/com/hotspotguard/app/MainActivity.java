@@ -189,8 +189,8 @@ public class MainActivity extends Activity {
 
     private void wireEvents() {
         ImageButton btnRefreshTop = findViewById(R.id.btn_refresh_top);
-        btnRefreshTop.setOnClickListener(v -> triggerScan());
-        findViewById(R.id.btn_scan_now).setOnClickListener(v -> triggerScan());
+        btnRefreshTop.setOnClickListener(v -> forceLiveScan());
+        findViewById(R.id.btn_scan_now).setOnClickListener(v -> forceLiveScan());
         findViewById(R.id.btn_hotspot_settings).setOnClickListener(v -> OemHelper.openHotspotSettings(this));
         findViewById(R.id.btn_open_hotspot_settings_tab).setOnClickListener(v -> OemHelper.openHotspotSettings(this));
 
@@ -234,6 +234,7 @@ public class MainActivity extends Activity {
 
         // Settings actions
         findViewById(R.id.btn_test_root).setOnClickListener(v -> testRootAccess());
+        findViewById(R.id.btn_diagnostics).setOnClickListener(v -> showDiagnosticsDialog());
         findViewById(R.id.btn_export_history).setOnClickListener(v -> exportHistoryJson());
 
         swMonitor.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -336,7 +337,7 @@ public class MainActivity extends Activity {
 
     private void styleChip(TextView chip, boolean selected) {
         if (selected) {
-            chip.setBackgroundResource(R.drawable.bg_btn_primary);
+            chip.setBackgroundResource(R.drawable.bg_chip_selected);
             chip.setTextColor(getColor(R.color.white));
         } else {
             chip.setBackgroundResource(R.drawable.bg_pill);
@@ -409,12 +410,15 @@ public class MainActivity extends Activity {
 
         if (demo) {
             tvNoticeBanner.setVisibility(View.VISIBLE);
-            tvNoticeBanner.setText("Preview mode is ON — showing clearly labeled DEMO devices. Turn off 'Sample Data Preview' in Settings for live scanning.");
+            tvNoticeBanner.setText("DEMO preview is ON (showing sample devices). Tap here or press Scan Now for real hotspot devices.");
+            tvNoticeBanner.setOnClickListener(v -> forceLiveScan());
         } else if (latestScan.macRestricted && !BlockerEngine.isRootAvailableCached()) {
             tvNoticeBanner.setVisibility(View.VISIBLE);
-            tvNoticeBanner.setText("Android 10+ limits direct MAC & iptables access for non-root apps. Blocking adds devices to your Watchlist with instant alerts and 1-tap Hotspot Settings assist.");
+            tvNoticeBanner.setText("Android 10+ hides MAC addresses & firewall access from non-root apps. Active Scan finds live IPs & hostnames; Blocking uses Watchlist alerts + 1-tap Hotspot Settings.");
+            tvNoticeBanner.setOnClickListener(null);
         } else {
             tvNoticeBanner.setVisibility(View.GONE);
+            tvNoticeBanner.setOnClickListener(null);
         }
     }
 
@@ -466,20 +470,11 @@ public class MainActivity extends Activity {
             tvName.setText(d.getDisplayName());
 
             if (d.blocked) {
-                tvBadge.setVisibility(View.VISIBLE);
-                tvBadge.setText("BLOCKED");
-                tvBadge.setTextColor(getColor(R.color.danger));
-                tvBadge.setBackgroundColor(getColor(R.color.danger_soft));
+                styleBadge(tvBadge, "BLOCKED", getColor(R.color.danger), getColor(R.color.danger_soft));
             } else if (d.trusted) {
-                tvBadge.setVisibility(View.VISIBLE);
-                tvBadge.setText("TRUSTED");
-                tvBadge.setTextColor(getColor(R.color.success));
-                tvBadge.setBackgroundColor(getColor(R.color.success_soft));
+                styleBadge(tvBadge, "TRUSTED", getColor(R.color.success), getColor(R.color.success_soft));
             } else if (d.sample) {
-                tvBadge.setVisibility(View.VISIBLE);
-                tvBadge.setText("DEMO");
-                tvBadge.setTextColor(getColor(R.color.warning));
-                tvBadge.setBackgroundColor(getColor(R.color.warning_soft));
+                styleBadge(tvBadge, "DEMO", getColor(R.color.warning), getColor(R.color.warning_soft));
             } else {
                 tvBadge.setVisibility(View.GONE);
             }
@@ -487,6 +482,9 @@ public class MainActivity extends Activity {
             String vendorMeta = d.vendor;
             if (d.latencyMs >= 0) vendorMeta += "  •  " + d.latencyMs + " ms";
             else vendorMeta += "  •  " + d.state;
+            if (d.discoveryMethod != null && !d.discoveryMethod.isEmpty()) {
+                vendorMeta += "  •  " + d.discoveryMethod;
+            }
             tvVendor.setText(vendorMeta);
 
             String macText = d.hasValidMac() ? d.mac.toUpperCase(Locale.US) : "MAC restricted";
@@ -695,6 +693,45 @@ public class MainActivity extends Activity {
 
         tvOemTitle.setText("Native Block Guide (" + OemHelper.getManufacturerLabel() + ")");
         tvOemGuide.setText(OemHelper.getNativeBlockGuide());
+    }
+
+    private void forceLiveScan() {
+        if (storage.isDemoMode()) {
+            storage.setDemoMode(false);
+            if (swDemoMode != null) swDemoMode.setChecked(false);
+            Toast.makeText(this, "Exited DEMO mode — scanning real hotspot devices...", Toast.LENGTH_SHORT).show();
+        }
+        triggerScan();
+    }
+
+    private void styleBadge(TextView tv, String text, int fgColor, int bgColor) {
+        tv.setVisibility(View.VISIBLE);
+        tv.setText(text);
+        tv.setTextColor(fgColor);
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        gd.setColor(bgColor);
+        gd.setCornerRadius(999f);
+        tv.setBackground(gd);
+    }
+
+    private void showDiagnosticsDialog() {
+        executor.execute(() -> {
+            HotspotDetector.HotspotInfo hs = HotspotDetector.inspect(this);
+            String msg = "Detected Hotspot: " + (hs.active ? "ACTIVE" : "OFF") + "\n"
+                    + "Source: " + (hs.detectionSource.isEmpty() ? "—" : hs.detectionSource) + "\n"
+                    + "Interface: " + (hs.iface.isEmpty() ? "—" : hs.iface) + "\n"
+                    + "Gateway: " + (hs.gatewayIp.isEmpty() ? "—" : hs.gatewayIp + "/" + hs.prefixLength) + "\n"
+                    + "Last Scan Method: " + latestScan.scanSource + "\n"
+                    + "Root Mode: " + (BlockerEngine.isRootAvailableCached() ? "Yes" : "No") + "\n\n"
+                    + "Interfaces:\n" + (hs.diagnostics.isEmpty() ? "None" : hs.diagnostics);
+            runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("Network Diagnostics")
+                    .setMessage(msg)
+                    .setPositiveButton("Copy", (d, w) -> OemHelper.copyToClipboard(this, "Diagnostics", msg))
+                    .setNegativeButton("Close", null)
+                    .show());
+        });
     }
 
     private void exportHistoryJson() {

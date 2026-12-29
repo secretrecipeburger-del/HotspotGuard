@@ -69,6 +69,10 @@ public class OemHelper {
             return "Vivo / iQOO (FuntouchOS):\n"
                     + "Settings → Network & internet → Hotspot & tethering → Wi-Fi hotspot → Connected devices / Max connections.";
         }
+        if (m.contains("motorola") || m.contains("moto")) {
+            return "Motorola (MyUX / HelloUI):\n"
+                    + "Settings → Network & internet → Hotspot & tethering → Wi-Fi hotspot → Manage devices → Manage allowed devices / Device limit.";
+        }
         if (m.contains("google")) {
             return "Google Pixel:\n"
                     + "Pixel does not include a per-MAC blocklist natively. Change your hotspot password or lower the device limit under Hotspot & tethering.";

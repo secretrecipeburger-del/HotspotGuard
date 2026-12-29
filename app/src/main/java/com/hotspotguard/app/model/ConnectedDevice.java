@@ -11,6 +11,8 @@ public class ConnectedDevice {
     public String vendor;
     public String iface;
     public String state; // REACHABLE, STALE, DELAY, ONLINE, IDLE
+    public String discoveryMethod; // ARP, ip neigh, SSDP, mDNS, NetBIOS, TCP RST, Ping
+    public String serviceInfo; // e.g. "LG webOS TV" or "Windows NetBIOS"
     public int latencyMs; // -1 if unknown
     public long firstSeenMs;
     public long lastSeenMs;
@@ -28,6 +30,8 @@ public class ConnectedDevice {
         this.vendor = "Unknown Vendor";
         this.iface = "";
         this.state = "ONLINE";
+        this.discoveryMethod = "";
+        this.serviceInfo = "";
         this.latencyMs = -1;
         long now = System.currentTimeMillis();
         this.firstSeenMs = now;

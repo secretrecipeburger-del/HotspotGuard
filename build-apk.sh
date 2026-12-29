@@ -17,7 +17,7 @@ DEX_DIR="${OUT_DIR}/dex"
 UNSIGNED_APK="${OUT_DIR}/HotspotGuard-unsigned.apk"
 ALIGNED_APK="${OUT_DIR}/HotspotGuard-aligned.apk"
 SIGNED_APK="${APP_DIR}/build/outputs/apk/debug/app-debug.apk"
-KEYSTORE="${OUT_DIR}/debug.keystore"
+KEYSTORE="${HOME}/.android/hotspotguard-debug.keystore"
 
 rm -rf "${OUT_DIR}"
 mkdir -p "${GEN_DIR}" "${CLASSES_DIR}" "${DEX_DIR}" "$(dirname "${SIGNED_APK}")"
@@ -37,8 +37,8 @@ sed 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<ma
   --manifest "${STAGED_MANIFEST}" \
   --min-sdk-version 24 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name "1.0.0" \
+  --version-code 2 \
+  --version-name "1.1.0" \
   --java "${GEN_DIR}" \
   -o "${UNSIGNED_APK}" \
   "${RES_ZIP}"
@@ -67,16 +67,19 @@ echo "[5/6] Zipaligning APK..."
 "${BUILD_TOOLS}/zipalign" -f -p 4 "${UNSIGNED_APK}" "${ALIGNED_APK}"
 
 echo "[6/6] Signing debug APK..."
-keytool -genkeypair \
-  -keystore "${KEYSTORE}" \
-  -storepass android \
-  -keypass android \
-  -alias androiddebugkey \
-  -dname "CN=Android Debug,O=Android,C=US" \
-  -keyalg RSA \
-  -keysize 2048 \
-  -validity 10000 \
-  >/dev/null 2>&1
+mkdir -p "$(dirname "${KEYSTORE}")"
+if [ ! -f "${KEYSTORE}" ]; then
+  keytool -genkeypair \
+    -keystore "${KEYSTORE}" \
+    -storepass android \
+    -keypass android \
+    -alias androiddebugkey \
+    -dname "CN=Android Debug,O=Android,C=US" \
+    -keyalg RSA \
+    -keysize 2048 \
+    -validity 10000 \
+    >/dev/null 2>&1
+fi
 
 "${BUILD_TOOLS}/apksigner" sign \
   --ks "${KEYSTORE}" \

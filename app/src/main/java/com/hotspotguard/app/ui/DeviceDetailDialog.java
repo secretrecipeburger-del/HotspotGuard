@@ -55,6 +55,8 @@ public class DeviceDetailDialog {
                 : "Restricted (Android 10+ OS privacy)";
         String hostLine = (device.hostname == null || device.hostname.isEmpty()) ? "—" : device.hostname;
         String ifaceLine = (device.iface == null || device.iface.isEmpty()) ? "—" : device.iface;
+        String methodLine = (device.discoveryMethod == null || device.discoveryMethod.isEmpty()) ? "—" : device.discoveryMethod;
+        String serviceLine = (device.serviceInfo == null || device.serviceInfo.isEmpty()) ? "" : "\nService    : " + device.serviceInfo;
         String rttLine = device.latencyMs >= 0 ? device.latencyMs + " ms" : "—";
         String duration = formatDuration(Math.max(0, device.lastSeenMs - device.firstSeenMs));
 
@@ -63,6 +65,7 @@ public class DeviceDetailDialog {
                 + "Vendor     : " + device.vendor + "\n"
                 + "Hostname   : " + hostLine + "\n"
                 + "Interface  : " + ifaceLine + "\n"
+                + "Found Via  : " + methodLine + serviceLine + "\n"
                 + "Status     : " + device.state + " (" + rttLine + ")\n"
                 + "First Seen : " + fmt.format(new Date(device.firstSeenMs)) + "\n"
                 + "Last Seen  : " + fmt.format(new Date(device.lastSeenMs)) + "\n"
